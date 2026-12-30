@@ -797,7 +797,7 @@ function modo(m){
 const tela=(msg,login,sair)=>{modo('entrar');$('app').hidden=true;$('entrada').hidden=false;$('estado').textContent=msg;$('login').hidden=!login;$('sair2').hidden=!sair;$('voltar').hidden=false;
   $('entrada').dataset.tipo=/aprovado/.test(msg)?'espera':/verificar|carregar|config/.test(msg)?'erro':'';$('recarregar').hidden=$('entrada').dataset.tipo!='erro'};
 // a animação de abertura fica um tempo mínimo na tela, para terminar sem "piscar"
-const TEMPO_ABERTURA=document.documentElement.classList.contains('rapido')?0:1800;
+const TEMPO_ABERTURA=document.documentElement.classList.contains('rapido')?0:3000;
 let desde=0; // quando a animação começou (0 = ao abrir a página)
 const tempoMinimo=()=>new Promise(r=>setTimeout(r,Math.max(0,TEMPO_ABERTURA-(performance.now()-desde))));
 // leitura sem login: só o que foi publicado, sem e-mails nem autoria

@@ -23,7 +23,7 @@ try{if(sessionStorage.getItem('7lib-abriu'))document.documentElement.classList.a
 <meta property="og:image:height" content="600">
 <meta name="robots" content="noindex,nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=34">
+<link rel="stylesheet" href="estilo.css?v=37">
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="logo7" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="220" fill="#fff"/><rect x="72" y="72" width="266" height="266" rx="66" fill="#DFE5EE"/><rect x="379" y="72" width="266" height="266" rx="66" fill="#DFE5EE"/><rect x="686" y="72" width="266" height="266" rx="66" fill="#DFE5EE"/><rect x="72" y="379" width="266" height="266" rx="66" fill="#DFE5EE"/><rect x="379" y="379" width="266" height="266" rx="66" fill="#DFE5EE"/><rect x="686" y="379" width="266" height="266" rx="66" fill="#DFE5EE"/><rect x="72" y="686" width="266" height="266" rx="66" fill="#DFE5EE"/><rect x="379" y="686" width="266" height="266" rx="66" fill="#DFE5EE"/><rect x="686" y="686" width="266" height="266" rx="66" fill="#DFE5EE"/><path d="M205 205H820L420 820" fill="none" stroke="#0B2A52" stroke-width="133" stroke-linecap="round" stroke-linejoin="round"/><circle cx="819" cy="819" r="133" fill="#E3A526"/><path d="M758 820l46 46 82-93" fill="none" stroke="#fff" stroke-width="41" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <div id="entrada" data-tipo="carregando"><div class="splash" role="status"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="220" fill="#fff"/><rect class="sp-q" style="--i:0" x="72" y="72" width="266" height="266" rx="66" fill="#DFE5EE"/><rect class="sp-q" style="--i:1" x="379" y="72" width="266" height="266" rx="66" fill="#DFE5EE"/><rect class="sp-q" style="--i:2" x="686" y="72" width="266" height="266" rx="66" fill="#DFE5EE"/><rect class="sp-q" style="--i:1" x="72" y="379" width="266" height="266" rx="66" fill="#DFE5EE"/><rect class="sp-q" style="--i:2" x="379" y="379" width="266" height="266" rx="66" fill="#DFE5EE"/><rect class="sp-q" style="--i:3" x="686" y="379" width="266" height="266" rx="66" fill="#DFE5EE"/><rect class="sp-q" style="--i:2" x="72" y="686" width="266" height="266" rx="66" fill="#DFE5EE"/><rect class="sp-q" style="--i:3" x="379" y="686" width="266" height="266" rx="66" fill="#DFE5EE"/><rect class="sp-q" style="--i:4" x="686" y="686" width="266" height="266" rx="66" fill="#DFE5EE"/><path class="sp-7" pathLength="1" d="M205 205H820L420 820" fill="none" stroke="#0B2A52" stroke-width="133" stroke-linecap="round" stroke-linejoin="round"/><g class="sp-ok"><circle cx="819" cy="819" r="133" fill="#E3A526"/><path d="M758 820l46 46 82-93" fill="none" stroke="#fff" stroke-width="41" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p class="sp-nome"><b>7Lib</b>Calendar</p><p class="sp-igreja">Igreja Adventista Liberdade</p><span class="sp-barra" aria-hidden="true"><i></i></span><p class="sp-msg" id="spmsg">Carregando, há informação chegando em um instante...</p><script>/* frase sorteada a cada abertura, sem repetir a anterior */
@@ -71,7 +71,7 @@ document.getElementById('spmsg').textContent=f[i]})()</script></div><div class="
 <nav id="abas" aria-label="Mês"></nav>
 <main id="meses"></main>
 <aside id="dia" aria-label="Editar dia" hidden></aside>
-<div id="selbar" hidden><b id="seltxt" role="status"></b><button type="button" data-limpa>Limpar</button><button type="button" class="r" data-revisar>Revisar selecionados</button></div>
+<div id="selbar" hidden><b id="seltxt" role="status"></b><button type="button" data-limpa>Limpar</button><button type="button" class="t" data-retirar-sel hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Retirar da escala</span></button><button type="button" class="r" data-revisar>Revisar<i> selecionados</i></button></div>
 <div id="barra" hidden><p id="pstatus" role="status"></p><div><button class="b" type="button" id="descartar">Descartar</button><button class="b" type="button" id="publicar">Revisar e publicar</button></div></div>
 <div id="listas"></div>
 <div id="fab" hidden><div id="fmenu" hidden>
@@ -104,12 +104,12 @@ document.getElementById('spmsg').textContent=f[i]})()</script></div><div class="
 <p id="acerro" role="alert"></p><div id="pessoas"></div><div id="hist" hidden></div><div id="pre" hidden><div class="pfiltros"><label>Trimestre<select id="ftri"><option value="0">1º trimestre</option><option value="1">2º trimestre</option><option value="2">3º trimestre</option><option value="3">4º trimestre</option></select></label><label>Área<select id="farea"></select></label><label>Situação<select id="fquem"><option value="">Todas</option><option value="dep">Preenchido pelo departamento</option><option value="adm">Preenchido pelo Administrador</option><option value="falta">Falta preencher</option></select></label></div><p id="presumo" role="status"></p><div id="prelista"></div></div><div id="sis" hidden>
 <div id="status">
 <div class="st" id="stbanco"><i aria-hidden="true"></i><p role="status"><b>Banco de dados (Supabase)</b><span>Verificando…</span></p><button class="b" type="button" aria-label="Atualizar os dados do banco">Atualizar</button></div>
-<div class="st" id="stsom"><i aria-hidden="true"></i><p role="status"><b>Sonoplastia e Equipe de Musica</b><span>Verificando…</span></p><button class="b" type="button" aria-label="Atualizar a sonoplastia">Atualizar</button></div>
+<div class="st" id="stsom"><i aria-hidden="true"></i><p role="status"><b>Sonoplastia e Equipe de Musica</b><span>Verificando…</span></p></div>
 </div>
 </div></div></dialog>
 </div>
 <div id="toast" role="status" hidden><span></span><button type="button">Desfazer</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="script.js?v=37"></script>
+<script src="script.js?v=41"></script>
 </body></html>

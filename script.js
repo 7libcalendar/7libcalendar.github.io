@@ -464,6 +464,8 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.concluir){if(geral()){marc.add(b.dataset.concluir);diaAberto=null;draw();await revisa()}else{diaAberto=null;draw()}}
   else if(b.dataset.voltar){const id=b.closest('[data-linha]').dataset.linha,k=b.dataset.voltar;
     fila=fila.then(()=>gravaDia(id,{[k]:''})).then(()=>{forcaDia=true;draw()})}
+  else if(b.dataset.retirar)await retirar([b.dataset.retirar]);
+  else if(b.dataset.retirarSel!==undefined)await retirar(noArEscolhidos());
   else if(b.dataset.falta){const L=DIAS.filter(x=>Math.floor(x.m/3)==tri&&falta(x)),x=L.find(y=>y.id>b.dataset.falta)||L[0];if(x){aba=x.m;abreDia(x.id)}else toast('Não há mais dias faltando neste trimestre.')}
   else if(b.dataset.novo)abreP('',{ini:b.dataset.novo,fim:b.dataset.novo});
   else if(b.dataset.pf!==undefined){pubf=b.dataset.pf;draw()}
@@ -529,6 +531,7 @@ const novidade=id=>mudou(id)||marc.has(id)&&!lancado(id);
 const alvo=()=>(escolhidos().length?escolhidos():pendentesTri()).filter(novidade);
 function barraPlano(){
   $('barra').hidden=!plan;$('selbar').hidden=!plan||!geral()||!escolhidos().length;if(!plan)return;
+  const tira=$('selbar').querySelector('[data-retirar-sel]'),fora=noArEscolhidos().length;tira.hidden=!fora;tira.disabled=!live;tira.lastElementChild.innerHTML=`Retirar<i> da escala</i> (${fora})`;
   $('barra').classList.toggle('so',soSetor());
   if(soSetor()){
     const n=Object.keys(meus).length;
@@ -538,6 +541,10 @@ function barraPlano(){
   $('publicar').textContent=n?`Revisar e publicar (${n})`:'Revisar e publicar';
   $('pstatus').textContent=p?`${quantos(p)} com mudança não publicada`:'Tudo publicado';
   $('seltxt').textContent=`${quantos(s)} selecionado${s==1?'':'s'}`;
+  $('selbar').querySelector('[data-revisar]').hidden=!n;
+  // com datas marcadas e nada pendente, a barra de seleção ocupa o lugar da barra de publicar
+  $('barra').hidden=geral()&&s>0&&!p;$('selbar').classList.toggle('sozinha',$('barra').hidden);
+  requestAnimationFrame(()=>document.documentElement.style.setProperty('--barra-alt',$('barra').offsetHeight+'px'));
   $('publicar').hidden=$('descartar').hidden=!geral();$('publicar').disabled=!live||!n;$('descartar').disabled=!live||!p;
 }
 async function revisa(){
@@ -631,7 +638,7 @@ function desenhaDia(){
   ${geral()?`<label>Observação<textarea ${attr('obs','Observação')} rows="2" maxlength="600">${esc(v.obs)}</textarea></label>`:''}
   <p class="dica">${esc(autoria(x.id))}</p></div>
   <span class="estado" role="status"></span>
-  <div class="dw-r">${geral()?`<button type="button" class="b p" data-concluir="${x.id}" data-k="concl"${noAr||!live?' disabled':''}>${noAr?'✓ Publicado':'Concluir e revisar'}</button>`:'<button type="button" class="b p" data-fecha>Pronto</button>'}</div></div>`;
+  <div class="dw-r">${geral()?`<button type="button" class="b p" data-concluir="${x.id}" data-k="concl"${noAr||!live?' disabled':''}>${noAr?'✓ Publicado':'Concluir e revisar'}</button>${lancado(x.id)?`<button type="button" class="b retirar" data-retirar="${x.id}" data-k="ret"${live?'':' disabled'}>Retirar da escala</button>`:''}`:'<button type="button" class="b p" data-fecha>Pronto</button>'}</div></div>`;
 }
 const balao=(p,tira)=>`<span class="balao">${esc(p)}${tira?`<button type="button" data-tirar="${esc(p)}" aria-label="Excluir ${esc(p)}">×</button>`:''}</span>`;
 // guarda a nova lista de um campo da escala e dispara o salvamento
@@ -693,6 +700,17 @@ const publica=async ids=>{
   if(!error){ids.forEach(i=>marc.delete(i));diaAberto=null;avisaLeitores()}
   await carrega();if(error)toast('Não foi possível publicar.');else $('sucesso').showModal();return !error;
 };
+// tira uma ou várias datas da escala publicada; o preenchimento volta para o Planejamento como rascunho
+const noArEscolhidos=()=>escolhidos().filter(lancado);
+async function retirar(ids){
+  const uma=ids.length==1;
+  if(!ids.length||!confirm(`Retirar ${uma?dia(ids[0]):quantos(ids.length)} da escala?\n\n${uma?'':ids.map(dia).join(', ')+'\n\n'}Quem só lê deixa de ver ${uma?'essa data':'essas datas'}. O preenchimento continua salvo no Planejamento.`))return;
+  await fila;let feitas=0,erro=null;
+  for(const id of ids){const {error}=await sb.rpc('retirar',{dia:id});if(error){erro=error;break}feitas++;marc.delete(id)}
+  if(feitas){avisaLeitores();await carrega();mescla();draw()}
+  toast(erro?(erro.code=='PGRST202'?'Falta rodar o script regra-retirar.sql no Supabase.':`${feitas} de ${quantos(ids.length)} retiradas. Verifique a conexão e tente de novo.`)
+    :`${uma?'Retirado':quantos(feitas)+' retirados'} da escala. Continua salvo no Planejamento.`);
+}
 const quantos=n=>`${n} ${n==1?'dia':'dias'}`;
 async function enviaSetor(){
   await fila;let falhou=0;
@@ -1057,7 +1075,6 @@ $('dform').onsubmit=async e=>{
 };
 function botaoStatus(id,le,msg){const b=$(id).querySelector('button');b.onclick=async()=>{b.disabled=true;b.textContent='Consultando…';await le();b.disabled=false;b.textContent='Atualizar';toast(msg())}}
 botaoStatus('stbanco',()=>carrega(),()=>live?'Dados atualizados.':'O banco de dados não respondeu.');
-botaoStatus('stsom',()=>leSonoplastia(),()=>extErro?'Não consegui consultar a sonoplastia e a regência agora.':'Sonoplastia e regência atualizadas.');
 const SETOR=[['louv','Música (equipe de louvor)'],['som','Sonoplastia'],['preg','Pregador(a)'],['rec','Recepção'],['diac','Diáconos'],['diaca','Diaconisas'],['es','Escola Sabatina']];
 const editando=new Set(),decidido=new Set(); // cartões de pessoas com o "Editar" aberto
 async function listaAcessos(){

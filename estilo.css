@@ -1263,3 +1263,16 @@ html.rapido .splash .sp-nome,html.rapido .splash .sp-igreja,html.rapido .sp-barr
 @media (prefers-reduced-motion:reduce){#entrada .marca *{animation:none!important}}
 #entrada .marca>*{transition:filter .5s}
 #entrada .marca.saindo>*{filter:opacity(0)}
+
+/* aviso "Escala atualizada" para quem só lê: cartão embaixo */
+#atualizada{position:fixed;z-index:60;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);max-width:420px;margin:0 auto;display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px;background:#002347;color:#fff;font-family:Inter,sans-serif;box-shadow:0 16px 36px rgba(0,20,50,.35);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .3s ease,transform .3s ease;cursor:pointer}
+#atualizada.ver{opacity:1;transform:none;pointer-events:auto}
+#atualizada:empty{display:none}
+#atualizada svg{width:32px;height:32px;flex:none;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#atualizada circle{stroke:none;fill:#D99A12}
+#atualizada[data-tipo=add] circle{fill:#1F9D63}
+#atualizada[data-tipo=rem] circle{fill:#D9534F}
+#atualizada b{display:block;font-size:15px;line-height:1.3;font-weight:700}
+#atualizada span{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:#C3D2E8}
+@media (min-width:900px){#atualizada{left:auto;right:24px;width:360px}}
+@media (prefers-reduced-motion:reduce){#atualizada{transition:none}}

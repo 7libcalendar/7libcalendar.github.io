@@ -689,7 +689,7 @@ document.addEventListener('change',e=>{
 const publica=async ids=>{
   const {error}=await sb.rpc('publicar',{dias:ids});
   // publicou: desmarca e fecha todos os cards
-  if(!error){ids.forEach(i=>marc.delete(i));diaAberto=null}
+  if(!error){ids.forEach(i=>marc.delete(i));diaAberto=null;avisaLeitores()}
   await carrega();if(error)toast('Não foi possível publicar.');else $('sucesso').showModal();return !error;
 };
 const quantos=n=>`${n} ${n==1?'dia':'dias'}`;
@@ -785,6 +785,16 @@ $('tadm').onclick=()=>$('acessos').click();
    ========================================================== */
 const cfg=window.CONFIG||{};
 let sb=null,eu=null,canal=null,entrou=null;
+// quem publica manda um sinal (sem dados) e quem só lê busca a escala de novo em poucos segundos
+let radio=null,esperaAviso=0;
+function ligaRadio(){
+  if(radio)return;
+  radio=sb.channel('aviso').on('broadcast',{event:'mudou'},()=>{
+    if(eu||document.hidden)return; // quem fez login já recebe direto do banco
+    clearTimeout(esperaAviso);esperaAviso=setTimeout(()=>carregaPublico(true),500+Math.random()*1500);
+  }).subscribe();
+}
+const avisaLeitores=()=>{try{radio?.send({type:'broadcast',event:'mudou',payload:{}})}catch{}}; // se falhar, vale a atualização de 5 em 5 minutos
 let modoLogin='entrar',recuperando=/type=recovery/.test(location.hash),erroLink=/error_code=/.test(location.hash);
 function modo(m){
   modoLogin=m;$('lerro').textContent='';$('senha').value=$('senha2').value='';
@@ -809,7 +819,30 @@ function usaCopia(){
     raw=c.raw;ext=c.ext||{};reg=c.reg||{};per=[...MOPA_P,...(c.per||[])].sort((a,b)=>a.ini.localeCompare(b.ini)||a.fim.localeCompare(b.fim));mescla();return true}
   catch{return false}
 }
+// aviso para quem só lê: diz o que mudou (adicionada, alterada ou removida) e em qual data; some sozinho
+let someAviso=0;
+const dataLonga=id=>{const t=new Date(id.slice(0,10)+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
+const ICONES={add:'<path d="M12 7v10M7 12h10"/>',alt:'<path d="M7.5 16.5l.6-3 6.6-6.6a1.7 1.7 0 0 1 2.4 2.4l-6.6 6.6z"/>',rem:'<path d="M7 12h10"/>'};
+const NOMES={add:'adicionada',alt:'alterada',rem:'removida'};
+function mudancas(antes,depois){
+  const igual=(a,b)=>JSON.stringify(a,ordena)===JSON.stringify(b,ordena);
+  return [...new Set([...Object.keys(antes),...Object.keys(depois)])].sort()
+    .map(id=>({id,tipo:!(id in antes)?'add':!(id in depois)?'rem':igual(antes[id],depois[id])?'':'alt'})).filter(m=>m.tipo);
+}
+function avisoAtualizada(lista){
+  let el=$('atualizada');
+  if(!el){el=document.createElement('div');el.id='atualizada';el.setAttribute('role','status');el.onclick=()=>el.classList.remove('ver');document.body.appendChild(el)}
+  const tipos=new Set(lista.map(m=>m.tipo)),tipo=tipos.size==1?lista[0].tipo:'alt',n=lista.length;
+  const titulo=!n?'Eventos atualizados':n==1?'Escala '+NOMES[tipo]:tipos.size==1?n+' datas '+NOMES[tipo]+'s':n+' datas atualizadas';
+  const linhas=!n?['O calendário de eventos mudou.']:n==1?[dataLonga(lista[0].id)]
+    :[...lista.slice(0,3).map(m=>dataLonga(m.id)+(tipos.size>1?' · '+NOMES[m.tipo]:'')),...(n>3?['e mais '+(n-3)]:[])];
+  el.dataset.tipo=tipo;
+  el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/>'+ICONES[tipo]+'</svg><div><b>'+titulo+'</b>'+linhas.map(l=>'<span>'+esc(l)+'</span>').join('')+'</div>';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('ver')));
+  clearTimeout(someAviso);someAviso=setTimeout(()=>{el.classList.remove('ver');setTimeout(()=>{if(!el.classList.contains('ver'))el.textContent=''},400)},7000);
+}
 async function carregaPublico(quieto){
+  const tinha=Object.keys(raw).length>0,dadosAntes=JSON.stringify([raw,per],ordena),agendaAntes=raw;
   const antes=quieto===true?foto():null;
   const {data,error}=await sb.rpc('escala_publica');
   if(eu&&live)return;
@@ -818,11 +851,13 @@ async function carregaPublico(quieto){
   else{$('aviso').textContent='';raw=Object.fromEntries(data.agenda.map(r=>[r.id,r.dados]));
     per=[...MOPA_P,...data.periodos.map(r=>({id:r.id,...r.dados}))].filter(p=>p.nome&&p.ini&&p.fim).sort((a,b)=>a.ini.localeCompare(b.ini)||a.fim.localeCompare(b.fim));guardaCopia()}
   mescla();if(antes!==foto())draw();
+  if(tinha&&!error&&data&&dadosAntes!==JSON.stringify([raw,per],ordena))avisoAtualizada(mudancas(agendaAntes,raw));
 }
 async function abrePublico(){
   acesso={nivel:'ler',setores:[]};inicio=false;
   $('acessos').hidden=true;$('fab').hidden=false;document.body.classList.add('publico');$('sair').hidden=true;
   const copia=usaCopia();
+  ligaRadio();
   // primeira visita: não mostra o calendário vazio enquanto busca
   const mostra=()=>{$('entrada').hidden=true;$('app').hidden=false;marcaMenu()};
   if(!copia){$('app').hidden=true;$('entrada').hidden=false;$('entrada').dataset.tipo='carregando'}
@@ -848,6 +883,7 @@ function tabela(nomeT,aplica){
       const {data,error}=await q.select('versao');
       if(error)throw error.code=='23505'?new Error('mudou'):error;
       if(!data.length)throw new Error('mudou');
+      if(nomeT=='agenda'||nomeT=='periodos')avisaLeitores();
       await this.le().then(draw).catch(()=>{});
       return v?data[0].versao:0;
     }
@@ -882,6 +918,7 @@ async function inicia(sessao){
   colr=tabela('rascunho',l=>{ras=Object.fromEntries(l.map(r=>[r.id,r.dados]));mescla()});
   dcol=tabela('departamentos',l=>deps=l.map(r=>({id:r.id,nome:r.dados.nome})).filter(d=>d.nome).sort((a,b)=>a.nome.localeCompare(b.nome)));
   pcol=tabela('periodos',l=>per=[...MOPA_P,...l.map(r=>({id:r.id,...r.dados}))].filter(p=>p.nome&&p.ini&&p.fim).sort((a,b)=>a.ini<b.ini?-1:a.ini>b.ini?1:a.fim<b.fim?-1:1));
+  ligaRadio();
   canal=sb.channel('calendario').on('postgres_changes',{event:'*',schema:'public'},()=>carrega(true)).subscribe();
   const limite=new Promise(r=>setTimeout(r,4000)); // fonte lenta não prende a tela
   await Promise.race([Promise.all([carrega(),leSonoplastia()]),limite]);

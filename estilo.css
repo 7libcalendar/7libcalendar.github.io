@@ -1303,3 +1303,96 @@ html.rapido .splash .sp-nome,html.rapido .splash .sp-igreja,html.rapido .sp-barr
 #selbar i{font-style:normal;white-space:pre}
 @media(max-width:600px){#selbar i{display:none}}
 @media(max-width:360px){#selbar button{font-size:13px}#selbar .t svg{display:none}}
+
+/* instalar como aplicativo */
+.abre-inst[hidden]{display:none!important}
+#fab #fmenu,#fab #fmenu[hidden]{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#inst{width:min(440px,100%);max-width:100%;max-height:92dvh;overflow:auto;padding:24px 22px calc(18px + env(safe-area-inset-bottom,0px));border:0;border-radius:22px;background:#fff;color:#14233A;text-align:center;box-shadow:0 24px 60px rgba(0,15,40,.35)}
+#inst::backdrop{background:rgba(0,20,45,.55);backdrop-filter:blur(4px)}
+#instx{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:#EEF2F8;color:#33445E;font-size:22px;line-height:1}
+.inst-topo svg{width:72px;height:72px;border-radius:18px;box-shadow:0 6px 18px rgba(0,30,70,.2)}
+.inst-topo h3{margin:14px 0 6px;font-size:20px;outline:0}
+.inst-topo p{margin:0 auto 16px;max-width:320px;color:#5A6B86;font-size:14px;line-height:1.5}
+.inst-guias{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:#EEF2F8;margin-bottom:14px}
+.inst-guias button{min-height:40px;border:0;border-radius:9px;background:none;color:#44546F;font:600 13px Inter,system-ui,sans-serif}
+.inst-guias button[aria-pressed=true]{background:#003366;color:#fff}
+#instagora{width:100%;min-height:50px;margin-bottom:14px;border-radius:12px}
+#inst [hidden]{display:none!important}
+#inst ol{list-style:none;margin:0 0 10px;padding:0;text-align:left}
+#inst li{display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #E6ECF4}
+#inst li>svg{width:40px;height:40px;flex:none;padding:9px;border-radius:12px;background:#E3EDF9;fill:none;stroke:#003366;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#inst li b{display:block;font-size:14px}
+#inst li small{display:block;color:#5A6B86;font-size:13px;line-height:1.4}
+.inst-nota{margin:8px 0 0;color:#6B7A93;font-size:12px}
+@media(max-width:600px){#inst{margin:auto 0 0;width:100%;border-radius:22px 22px 0 0}}
+@media(max-width:360px){#inst{padding-left:16px;padding-right:16px}.inst-guias button{font-size:12px;padding:0 2px}}
+/* ajudas para instalar */
+#instonde{width:100%;min-height:50px;margin-bottom:14px;border-radius:12px}
+.inst-aviso{margin:0 0 14px;padding:12px;border-radius:12px;background:#FFF4DC;color:#6B4A00;font-size:14px}
+#guia[hidden]{display:none}
+#guia{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(0,20,45,.55)}
+.guia-c{position:relative;width:min(420px,100%);margin:0 auto;padding:20px 20px 16px;border-radius:20px;background:#fff;color:#14233A}
+.guia-c ol{margin:0;padding-left:22px;font-size:17px;line-height:1.4}.guia-c li{margin-bottom:12px;padding-right:28px}
+.guia-c li svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:#0A66D8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.guia-c small{display:block;color:#5A6B86;font-size:13px}
+#guiax{position:absolute;top:8px;right:8px;width:38px;height:38px;border:0;border-radius:50%;background:#EEF2F8;font-size:21px}
+.guia-s{color:#F2B632;font-size:64px;font-weight:700;line-height:1;text-align:center;animation:pula 1s ease-in-out infinite}
+#guia[data-pos=direita] .guia-s{text-align:right;padding-right:8px}
+#guia[data-pos=topo]{flex-direction:column-reverse;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#guia[data-pos=topo] .guia-s{text-align:right;padding-right:40px;transform:none;rotate:180deg;text-align:left}
+@keyframes pula{50%{translate:0 10px}}
+@media(prefers-reduced-motion:reduce){.guia-s{animation:none}}
+#instsafari{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-bottom:10px;border-radius:12px;text-decoration:none}
+/* botão de instalar em destaque */
+#fab #fmenu #finst svg{width:42px;height:28px;padding:4px 11px;box-sizing:border-box;border-radius:14px;background:#E2A526;color:#002347;stroke-width:2.4}
+#lado button.abre-inst{border:1px solid rgba(226,165,38,.6);color:#F2C45A}
+#lado button.abre-inst:hover{background:rgba(226,165,38,.16)}
+#jainstalei{display:block;margin:0 auto 6px}
+#jainstalei[hidden]{display:none}
+
+/* tela de boas-vindas (instalar) */
+#boas{width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;max-height:100dvh;margin:0;padding:0;border:0;background:#fff;color:#0B2A55;overflow:auto}
+#boas[open]{display:flex;flex-direction:column;animation:bsurge .25s both}
+.bhero{position:relative;overflow:hidden;flex:none;background:linear-gradient(165deg,#1B4A80,#0B2244);color:#fff;text-align:center;padding:calc(48px + env(safe-area-inset-top,0px)) 24px 30px;border-radius:0 0 34px 34px}
+.bhero>i{position:absolute;width:220px;height:220px;left:-70px;top:-60px;border-radius:50%;background:rgba(255,255,255,.06);animation:bflutua 6s ease-in-out infinite alternate}
+.bhero>i+i{width:150px;height:150px;left:auto;top:auto;right:-40px;bottom:-40px;animation-delay:-3s}
+.bic{position:relative;width:100px;height:100px;margin:0 auto;animation:bpop .7s .1s cubic-bezier(.2,1.6,.4,1) both}
+.bic img{display:block;width:100%;border-radius:24px;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.bic:after{content:"";position:absolute;inset:-4px;border-radius:28px;border:3px solid #E2A526;animation:banel 1.2s .6s ease-out both}
+.bhero h2{margin:14px 0 0;font-size:26px;color:#fff;animation:bsobe .5s .2s both}.bhero p{margin:4px 0 0;font-size:15px;color:#C3D2EA;animation:bsobe .5s .3s both}
+.bcorpo{flex:1;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto;box-sizing:border-box}
+#bpassos{list-style:none;margin:0;padding:24px 26px 0;display:grid;gap:16px}
+#bpassos li{display:flex;gap:14px;align-items:center;font-size:13.500px;color:#5B6880;animation:bentra .45s .35s both}
+#bpassos li:nth-child(2){animation-delay:.5s}#bpassos li:nth-child(3){animation-delay:.65s}
+#bpassos i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:#EEF2F8;color:#0B2A55}
+#bpassos svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bpassos b{display:block;font-size:15.500px;color:#0B2A55}
+.bpe{margin-top:auto;padding:22px 24px calc(18px + env(safe-area-inset-bottom,0px));text-align:center}
+#binstalar{position:relative;overflow:hidden;width:100%;min-height:54px;border:0;border-radius:17px;background:#E2A526;color:#0B2244;font-family:inherit;font-weight:700;font-size:16.500px;cursor:pointer;box-shadow:0 10px 22px rgba(226,165,38,.4);animation:bsobe .5s .7s both}
+#binstalar:after{content:"";position:absolute;top:0;bottom:0;left:-90px;width:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:bbrilho 2.6s 1.4s 3}
+#binstalar:active{transform:scale(.97)}
+#bnao{display:block;width:100%;min-height:46px;margin-top:6px;border:0;background:none;color:#5B6880;font-family:inherit;font-weight:600;font-size:14.500px;cursor:pointer}
+@media(min-width:900px) and (min-height:520px){
+  #boas{width:min(860px,92vw);height:auto;min-height:480px;margin:auto;border-radius:26px;box-shadow:0 30px 70px rgba(0,15,40,.4)}
+  #boas::backdrop{background:rgba(8,18,38,.6)}
+  #boas[open]{flex-direction:row}
+  .bhero{width:42%;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:30px}
+  .bcorpo{justify-content:center;padding:24px 10px}
+  .bpe{margin-top:14px}
+}
+@media(max-height:620px){.bhero{padding-top:18px;padding-bottom:16px}.bic{width:64px;height:64px}#bpassos{padding-top:14px;gap:8px}}
+#feito{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,18,38,.55);animation:bsurge .25s both}
+#feito[hidden]{display:none}
+#feito div{width:min(300px,86vw);padding:26px 20px;border-radius:24px;background:#fff;color:#0B2A55;text-align:center;animation:bpop .45s cubic-bezier(.2,1.4,.4,1) both}
+#feito svg{display:block;width:96px;height:96px;margin:0 auto 8px;fill:none;stroke:#1F9D63;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#feito b{display:block;font-size:20px}#feito small{display:block;margin-top:4px;color:#5B6880}
+@keyframes bsurge{from{opacity:0}}@keyframes bpop{from{transform:scale(.3);opacity:0}}@keyframes bsobe{from{transform:translateY(24px);opacity:0}}@keyframes bentra{from{transform:translateX(40px);opacity:0}}
+@keyframes banel{from{opacity:1}to{opacity:0;transform:scale(1.45)}}@keyframes bflutua{to{transform:translate(24px,18px) scale(1.15)}}@keyframes bbrilho{45%,100%{left:120%}}
+@media(prefers-reduced-motion:reduce){#boas *,#boas[open],#feito,#feito div{animation:none!important}}
+.bhero h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;outline:none}
+@media(max-height:520px) and (min-width:600px){
+  #boas[open]{flex-direction:row}
+  .bhero{width:40%;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:16px}
+  .bcorpo{overflow:auto;justify-content:center}
+  .bpe{margin-top:0;padding-top:12px;padding-bottom:10px}
+}

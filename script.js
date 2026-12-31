@@ -1222,3 +1222,93 @@ setInterval(() => {
     m.classList.remove('saindo');
   }, 600);
 }, 12000);
+
+/* instalar como aplicativo (tela inicial) */
+(()=>{
+  const d=document.getElementById('inst'),agora=document.getElementById('instagora'),botoes=()=>document.querySelectorAll('.abre-inst');
+  if(!d)return;
+  const jaApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const aparelho=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/android/i.test(navigator.userAgent)?'android':'pc';
+  let pedido=null,so=aparelho;
+  const onde=document.getElementById('instonde'),guia=document.getElementById('guia'),boas=document.getElementById('boas');
+  const dentroDeApp=/FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
+  const foraDoSafari=aparelho=='ios'&&(dentroDeApp||/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent));
+  const ipad=aparelho=='ios'&&!/iphone|ipod/i.test(navigator.userAgent);
+  const some=(sim=true)=>{botoes().forEach(b=>b.hidden=sim);if(sim&&boas.open)boas.close()};
+  // lembra neste aparelho que o app já foi instalado
+  const instalado=()=>{try{return localStorage.getItem('7lib-instalado')=='1'}catch{return false}};
+  const marca=v=>{try{v?localStorage.setItem('7lib-instalado','1'):localStorage.removeItem('7lib-instalado')}catch{}};
+  const jaInstalei=document.getElementById('jainstalei');
+  const mostra=()=>{
+    d.querySelectorAll('[data-so]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.so==so));
+    d.querySelectorAll('[data-p]').forEach(l=>l.hidden=l.dataset.p!=so);
+    agora.hidden=!pedido||so!=aparelho;
+    jaInstalei.hidden=aparelho!='ios'||so!='ios';
+    onde.hidden=aparelho!='ios'||so!='ios'||foraDoSafari;
+    document.getElementById('instapp').hidden=document.getElementById('instsafari').hidden=!foraDoSafari||so!=aparelho;
+  };
+  if(jaApp){marca(true);some();return}
+  // o link com ?instalar mostra tudo de novo (para quem apagou o app)
+  if(new URLSearchParams(location.search).has('instalar'))marca(false);
+  if(instalado())some();
+  // Android e computador informam se o app está instalado
+  navigator.getInstalledRelatedApps?.().then(l=>{if(l.length){marca(true);some()}}).catch(()=>{});
+  jaInstalei.onclick=()=>{marca(true);d.close();some()};
+  const fechaGuia=()=>{guia.hidden=true};
+  onde.onclick=()=>{
+    d.close();
+    // no iPad o Compartilhar fica em cima; no iPhone, embaixo (à direita nas versões novas do Safari)
+    guia.dataset.pos=ipad?'topo':+(navigator.userAgent.match(/Version\/(\d+)/)||[])[1]>=26?'direita':'meio';
+    guia.hidden=false;
+  };
+  document.getElementById('guiax').onclick=fechaGuia;
+  // tela de boas-vindas: aparece uma única vez, só para quem não está logado nem instalou
+  const forcado=new URLSearchParams(location.search).has('instalar');
+  const viu=()=>{try{return localStorage.getItem('7lib-boas')=='1'}catch{return true}};
+  const logado=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch{return false}};
+  const icone=p=>`<i><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></i>`;
+  const certo='<path d="M5 12.500l4.500 4.500L19 7.500"/>';
+  const boasVindas=()=>{
+    const passos=aparelho=='ios'
+      ?[['<path d="M12 15V3M8 6.500L12 3l4 3.500M6 11H5v10h14V11h-1"/>','1. Compartilhar',ipad?'No alto do Safari':'Na barra do Safari'],['<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>','2. Adicionar à Tela de Início','Role a lista para baixo'],[certo,'3. Adicionar','O ícone 7 aparece']]
+      :[[certo,aparelho=='pc'?'Um clique só':'Um toque só','Sem loja de aplicativos'],[certo,'De graça e leve','Quase não ocupa espaço'],[certo,'Sempre atualizado','Não precisa baixar de novo']];
+    document.getElementById('bpassos').innerHTML=passos.map(([p,t,s])=>`<li>${icone(p)}<span><b>${t}</b>${s}</span></li>`).join('');
+    document.getElementById('binstalar').textContent=aparelho=='ios'?(foraDoSafari?'Como instalar':'Mostrar onde tocar'):aparelho=='pc'?'Instalar no computador':'Instalar agora';
+    boas.showModal();
+    try{localStorage.setItem('7lib-boas','1')}catch{}
+  };
+  if(forcado||!viu()&&!instalado()&&!logado()){
+    // espera a escala aparecer; desiste se a pessoa já abriu outra janela
+    let n=0;const t=setInterval(()=>{
+      if(++n>100)return clearInterval(t);
+      const f=document.getElementById('fab');
+      if(f.hidden||document.getElementById('app').hidden||performance.now()<3600)return;
+      clearInterval(t);
+      if(!d.open&&!document.querySelector('dialog[open]')&&(forcado||!instalado()))boasVindas();
+    },300);
+  }
+  document.getElementById('bnao').onclick=()=>boas.close();
+  document.getElementById('binstalar').onclick=async()=>{
+    boas.close();
+    if(aparelho=='ios'&&!foraDoSafari)return onde.onclick();
+    if(!pedido)return abre();
+    const p=pedido;pedido=null;p.prompt();await p.userChoice;
+  };
+  // se o navegador oferece instalar, é porque não está instalado (ou foi apagado)
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;marca(false);some(false);mostra()});
+  addEventListener('appinstalled',()=>{
+    marca(true);d.close();some();
+    const ok=document.getElementById('feito');ok.hidden=false;setTimeout(()=>{ok.hidden=true},2600);
+  });
+  const abre=()=>{fechaGuia();so=aparelho;mostra();d.showModal()};
+  document.addEventListener('click',e=>{if(e.target.closest('.abre-inst'))abre()});
+  d.addEventListener('click',e=>{
+    if(e.target==d||e.target.closest('#instx'))return d.close();
+    const g=e.target.closest('[data-so]');if(g){so=g.dataset.so;mostra()}
+  });
+  agora.onclick=async()=>{const p=pedido;if(!p)return;pedido=null;p.prompt();await p.userChoice;mostra()};
+  document.getElementById('instlink').onclick=async e=>{
+    const b=e.currentTarget;
+    try{await navigator.clipboard.writeText(location.origin+location.pathname);b.textContent='Link copiado'}catch{b.textContent=location.origin+location.pathname}
+  };
+})();

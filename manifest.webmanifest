@@ -25,5 +25,11 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://7libcalendar.github.io/manifest.webmanifest"
+  }
  ]
 }

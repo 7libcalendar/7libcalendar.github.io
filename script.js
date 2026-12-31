@@ -270,7 +270,8 @@ const ehAdmin=()=>!$('acessos').hidden;
 const lancado=id=>TUDO.some(k=>k!='mopa'&&raw[id]?.[k]);
 const perVisivel=p=>plan||filtro=='mopa'||!p.fixo||DIAS.some(x=>x.id>=p.ini&&x.id<=p.fim&&lancado(x.id));
 let pubf=''; // '' todos, 'pub' publicada, 'falta' falta publicar
-const publicado=id=>lancado(id)&&!mudou(id)&&!meus[id];
+// departamento: conta só os campos da própria área (rascunho do administrador em outro campo não muda a situação dela)
+const publicado=id=>lancado(id)&&!meus[id]&&!(soSetor()?!!ras[id]&&TUDO.some(k=>pode(k)&&(ras[id][k]||'')!=(raw[id]?.[k]||'')):mudou(id));
 const temDado=id=>mudou(id)||lancado(id)||!!meus[id];
 const noPlano=x=>soSetor()?meusCampos(x).length>0&&!!(culto(x)||temDado(x.id)):true; // o administrador vê o mês inteiro no Planejamento
 const passa=x=>plan&&pubf=='pub'?publicado(x.id)&&(!soSetor()||meusCampos(x).length>0):plan&&pubf=='falta'?!publicado(x.id)&&(noPlano(x)||culto(x)&&(!soSetor()||meusCampos(x).length>0)):plan?noPlano(x):!lancado(x.id)&&filtro!='mopa'?false:filtro=='todos'?!!(culto(x)||tem(dados[x.id])||mopaDia(x.id)):filtro=='culto'?culto(x):filtro=='min'?!!dados[x.id]?.min:filtro=='mopa'?mopaDia(x.id):CL[x.w]==filtro;
@@ -696,9 +697,14 @@ const quantos=n=>`${n} ${n==1?'dia':'dias'}`;
 async function enviaSetor(){
   await fila;let falhou=0;
   $('publicar').disabled=true;
-  for(const id of Object.keys(meus)){if(await gravaDia(id,meus[id]))delete meus[id];else falhou++}
+  const enviados=[];
+  for(const id of Object.keys(meus)){const muda={...meus[id]};if(await gravaDia(id,muda)){enviados.push([id,muda]);delete meus[id]}else falhou++}
+  // data já publicada: o banco coloca direto na escala. Busca de novo para saber o que entrou de fato.
+  if(enviados.length){await carrega();avisaLeitores()}
   mescla();draw();
-  toast(falhou?`Não foi possível enviar ${quantos(falhou)}. Verifique a conexão e tente de novo.`:'Enviado. Aguardando publicação.');
+  const noAr=enviados.filter(([id,muda])=>lancado(id)&&Object.entries(muda).every(([k,v])=>(raw[id]?.[k]||'')==v)).length,espera=enviados.length-noAr;
+  toast(falhou?`Não foi possível enviar ${quantos(falhou)}. Verifique a conexão e tente de novo.`
+    :!espera?'Publicado na escala.':!noAr?'Enviado. Aguardando publicação.':`${quantos(noAr)} na escala e ${quantos(espera)} aguardando publicação.`);
 }
 $('publicar').onclick=async()=>{
   if(soSetor()){await enviaSetor();return}

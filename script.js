@@ -580,7 +580,6 @@ function estadoDia(x){
   return completo(x)?['Completa','ok']:['Falta preencher','av'];
 }
 const SELO={preg:'Pregação',equipe:'Música',som:'Sonoplastia',rec:'Recepção',diac:'Diáconos',diaca:'Diaconisas',es:'Escola Sabatina'};
-const selosDepto=x=>{const v=dados[x.id]||{};return funDia(x).filter(([k])=>v[k]&&v.quem?.[k]&&!v.quem[k].adm).map(([k])=>SELO[k])};
 const peloAdm=x=>{const q=dados[x.id]?.quem||{};return [...new Set(meusCampos(x).filter(([k])=>dados[x.id]?.[k]&&q[k]?.adm&&!(meus[x.id]&&k in meus[x.id])).map(([k])=>q[k].nome))]};
 function abreDia(id){diaAberto=id;forcaDia=true;draw();$('dia').querySelector('[data-fecha]')?.focus({preventScroll:true})}
 function calendarioPlano(m){
@@ -604,7 +603,7 @@ function desenhaPlano(){
   $('meses').innerHTML=`<div class="pl">${calendarioPlano(aba)}<div class="pl-tab">
   <div class="pl-h">${geral()?`<button type="button" class="pl-cx" data-todos data-k="ptodos" aria-pressed="${todos}" aria-label="Selecionar todos os dias mostrados"><i></i></button>`:''}<div><span>Data</span><span>Programação</span><span>Escala</span><span>Situação</span></div></div>
   ${L.map(x=>{const v=dados[x.id]||{},[st,cor]=estadoDia(x),F=minhas(x),mostra=culto(x)||temNome(x,F);
-    return `<div class="pl-l${marc.has(x.id)?' marc':''}${diaAberto==x.id?' sel':''}">${geral()?`<label class="pl-cx"><input type="checkbox" data-marca="${x.id}" data-k="c${x.id}" aria-label="Selecionar ${x.d} de ${MES[x.m].toLowerCase()}"${marc.has(x.id)?' checked':''}></label>`:''}<button type="button" data-dia="${x.id}" data-k="d${x.id}"><span class="pl-d"><b>${x.d}</b><small>${SEM[x.w].slice(0,3)}</small></span><span class="pl-p"><b>${esc(v.prog||SEM[x.w])}</b>${v.min?`<small>${esc(v.min)}</small>`:''}${geral()&&selosDepto(x).length?`<small class="dp">${selosDepto(x).join(', ')}: publicado</small>`:''}</span><span class="pl-f">${mostra?F.map(([k,n])=>`<i class="${v[k]?'on':''}" title="${n}: ${esc(v[k]||'sem nome')}">${n.replace('Equipe de ','').replace('(a)','')}</i>`).join(''):'<em>Sem escala</em>'}</span><span class="pl-s ${cor}">${st}</span></button></div>`}).join('')||'<p class="pl-nada">Nada faltando neste filtro.</p>'}
+    return `<div class="pl-l${marc.has(x.id)?' marc':''}${diaAberto==x.id?' sel':''}">${geral()?`<label class="pl-cx"><input type="checkbox" data-marca="${x.id}" data-k="c${x.id}" aria-label="Selecionar ${x.d} de ${MES[x.m].toLowerCase()}"${marc.has(x.id)?' checked':''}></label>`:''}<button type="button" data-dia="${x.id}" data-k="d${x.id}"><span class="pl-d"><b>${x.d}</b><small>${SEM[x.w].slice(0,3)}</small></span><span class="pl-p"><b>${esc(v.prog||SEM[x.w])}</b>${v.min?`<small>${esc(v.min)}</small>`:''}</span><span class="pl-f">${mostra?F.map(([k,n])=>`<i class="${v[k]?'on':''}" title="${n}: ${esc(v[k]||'sem nome')}">${n.replace('Equipe de ','').replace('(a)','')}</i>`).join(''):'<em>Sem escala</em>'}</span><span class="pl-s ${cor}">${st}</span></button></div>`}).join('')||'<p class="pl-nada">Nada faltando neste filtro.</p>'}
   </div></div>`;
   desenhaDia();
 }
@@ -1073,7 +1072,6 @@ $('dform').onsubmit=async e=>{
   if(deps.some(d=>d.nome.toLocaleLowerCase()==nome.toLocaleLowerCase())){toast('Esse departamento já está na lista.');return}
   try{await dcol.grava(crypto.randomUUID(),{nome},0);$('dnome').value='';toast('Departamento adicionado.')}catch{toast('Não foi possível adicionar.')}
 };
-
 const SETOR=[['louv','Música (equipe de louvor)'],['som','Sonoplastia'],['preg','Pregador(a)'],['rec','Recepção'],['diac','Diáconos'],['diaca','Diaconisas'],['es','Escola Sabatina']];
 const editando=new Set(),decidido=new Set(); // cartões de pessoas com o "Editar" aberto
 async function listaAcessos(){

@@ -1073,8 +1073,7 @@ $('dform').onsubmit=async e=>{
   if(deps.some(d=>d.nome.toLocaleLowerCase()==nome.toLocaleLowerCase())){toast('Esse departamento já está na lista.');return}
   try{await dcol.grava(crypto.randomUUID(),{nome},0);$('dnome').value='';toast('Departamento adicionado.')}catch{toast('Não foi possível adicionar.')}
 };
-function botaoStatus(id,le,msg){const b=$(id).querySelector('button');b.onclick=async()=>{b.disabled=true;b.textContent='Consultando…';await le();b.disabled=false;b.textContent='Atualizar';toast(msg())}}
-botaoStatus('stbanco',()=>carrega(),()=>live?'Dados atualizados.':'O banco de dados não respondeu.');
+
 const SETOR=[['louv','Música (equipe de louvor)'],['som','Sonoplastia'],['preg','Pregador(a)'],['rec','Recepção'],['diac','Diáconos'],['diaca','Diaconisas'],['es','Escola Sabatina']];
 const editando=new Set(),decidido=new Set(); // cartões de pessoas com o "Editar" aberto
 async function listaAcessos(){

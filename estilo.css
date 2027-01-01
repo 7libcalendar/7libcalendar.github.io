@@ -1396,3 +1396,10 @@ html.rapido .splash .sp-nome,html.rapido .splash .sp-igreja,html.rapido .sp-barr
   .bcorpo{overflow:auto;justify-content:center}
   .bpe{margin-top:0;padding-top:12px;padding-bottom:10px}
 }
+
+/* guia do iPhone: botão do menu à esquerda (iOS 27) */
+#guia[data-pos=esquerda] .guia-s{text-align:left;padding-left:14px}
+.guia-c .bt{display:inline-block;min-width:34px;padding:0 6px;border-radius:8px;background:#EEF2F8;color:#0A66D8;text-align:center}
+.guia-c .reserva{margin-top:6px}.guia-c .reserva .bt svg{width:16px;height:16px;vertical-align:-2px}
+/* a seta cai em cima do ☰, que fica a cerca de 29% da largura da tela */
+#guia[data-pos=esquerda] .guia-s{width:48px;padding:0;text-align:center;margin-left:calc(29.3vw - 40px)}

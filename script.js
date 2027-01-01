@@ -1234,6 +1234,10 @@ setInterval(() => {
   const dentroDeApp=/FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
   const foraDoSafari=aparelho=='ios'&&(dentroDeApp||/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent));
   const ipad=aparelho=='ios'&&!/iphone|ipod/i.test(navigator.userAgent);
+  // o caminho no Safari muda conforme a versão: 27 (≡ à esquerda), 26 (··· à direita), antes (Compartilhar no meio)
+  const versao=+(navigator.userAgent.match(/Version\/(\d+)/)||[])[1]||0;
+  const svgShare='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  const menu=ipad||versao<26?null:versao>=27?{b:'☰',onde:'Embaixo, à esquerda do endereço'}:{b:'···',onde:'Embaixo, à direita do endereço'};
   const some=(sim=true)=>{botoes().forEach(b=>b.hidden=sim);if(sim&&boas.open)boas.close()};
   // lembra neste aparelho que o app já foi instalado
   const instalado=()=>{try{return localStorage.getItem('7lib-instalado')=='1'}catch{return false}};
@@ -1255,10 +1259,21 @@ setInterval(() => {
   navigator.getInstalledRelatedApps?.().then(l=>{if(l.length){marca(true);some()}}).catch(()=>{});
   jaInstalei.onclick=()=>{marca(true);d.close();some()};
   const fechaGuia=()=>{guia.hidden=true};
+  const passosGuia=menu
+    ?[`Toque em <b class="bt">${menu.b}</b><small>${menu.onde}</small>`,`Toque em <b>Compartilhar</b> ${svgShare}`,'Toque em <b>Ver Mais</b> e depois em <b>Adicionar à Tela de Início</b>','Toque em <b>Adicionar</b>']
+    :[`Toque em <b>Compartilhar</b> ${svgShare}<small>${ipad?'No alto, à direita':'No meio da barra de baixo'}</small>`,'Escolha <b>Adicionar à Tela de Início</b><small>Se não aparecer, toque em Ver Mais</small>','Toque em <b>Adicionar</b>'];
+  // reserva: se o símbolo da versão não estiver na tela, mostra os outros
+  const simbolos=[['☰',menu&&menu.b=='☰'],['···',menu&&menu.b=='···'],[svgShare,!menu]].filter(x=>!x[1]).map(x=>`<b class="bt">${x[0]}</b>`).join(' ou ');
+  passosGuia[0]+=`<small class="reserva">Não achou? Procure ${simbolos}</small>`;
+  guia.querySelector('ol').innerHTML=passosGuia.map(t=>`<li>${t}</li>`).join('');
+  if(menu){
+    const li=d.querySelectorAll('[data-p=ios] li')[1];
+    li.querySelector('b').textContent=`Toque em ${menu.b} e depois em Compartilhar`;li.querySelector('small').textContent=menu.onde+'.';
+    d.querySelectorAll('[data-p=ios] li')[2].querySelector('small').textContent='Toque em Ver Mais para achar.';
+  }
   onde.onclick=()=>{
     d.close();
-    // no iPad o Compartilhar fica em cima; no iPhone, embaixo (à direita nas versões novas do Safari)
-    guia.dataset.pos=ipad?'topo':+(navigator.userAgent.match(/Version\/(\d+)/)||[])[1]>=26?'direita':'meio';
+    guia.dataset.pos=ipad?'topo':versao>=27?'esquerda':versao==26?'direita':'meio';
     guia.hidden=false;
   };
   document.getElementById('guiax').onclick=fechaGuia;
@@ -1270,7 +1285,7 @@ setInterval(() => {
   const certo='<path d="M5 12.500l4.500 4.500L19 7.500"/>';
   const boasVindas=()=>{
     const passos=aparelho=='ios'
-      ?[['<path d="M12 15V3M8 6.500L12 3l4 3.500M6 11H5v10h14V11h-1"/>','1. Compartilhar',ipad?'No alto do Safari':'Na barra do Safari'],['<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>','2. Adicionar à Tela de Início','Role a lista para baixo'],[certo,'3. Adicionar','O ícone 7 aparece']]
+      ?[['<path d="M12 15V3M8 6.500L12 3l4 3.500M6 11H5v10h14V11h-1"/>',menu?`1. ${menu.b} e depois Compartilhar`:'1. Compartilhar',menu?menu.onde:ipad?'No alto do Safari':'Na barra do Safari'],['<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>','2. Adicionar à Tela de Início',menu?'Toque em Ver Mais para achar':'Role a lista para baixo'],[certo,'3. Adicionar','O ícone 7 aparece']]
       :[[certo,aparelho=='pc'?'Um clique só':'Um toque só','Sem loja de aplicativos'],[certo,'De graça e leve','Quase não ocupa espaço'],[certo,'Sempre atualizado','Não precisa baixar de novo']];
     document.getElementById('bpassos').innerHTML=passos.map(([p,t,s])=>`<li>${icone(p)}<span><b>${t}</b>${s}</span></li>`).join('');
     document.getElementById('binstalar').textContent=aparelho=='ios'?(foraDoSafari?'Como instalar':'Mostrar onde tocar'):aparelho=='pc'?'Instalar no computador':'Instalar agora';

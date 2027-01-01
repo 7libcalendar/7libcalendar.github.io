@@ -1260,8 +1260,8 @@ setInterval(() => {
   jaInstalei.onclick=()=>{marca(true);d.close();some()};
   const fechaGuia=()=>{guia.hidden=true};
   const passosGuia=menu
-    ?[`Toque em <b class="bt">${menu.b}</b><small>${menu.onde}</small>`,`Toque em <b>Compartilhar</b> ${svgShare}`,'Toque em <b>Ver Mais</b> e depois em <b>Adicionar à Tela de Início</b>','Toque em <b>Adicionar</b>']
-    :[`Toque em <b>Compartilhar</b> ${svgShare}<small>${ipad?'No alto, à direita':'No meio da barra de baixo'}</small>`,'Escolha <b>Adicionar à Tela de Início</b><small>Se não aparecer, toque em Ver Mais</small>','Toque em <b>Adicionar</b>'];
+    ?[`Toque em <b class="bt">${menu.b}</b><small>${menu.onde}</small>`,`Toque em <b>Compartilhar</b> ${svgShare}`,'Toque em <b>Adicionar à Tela de Início</b><span class="vermais">Não apareceu? Toque em <b>Ver Mais</b></span>','Toque em <b>Adicionar</b>']
+    :[`Toque em <b>Compartilhar</b> ${svgShare}<small>${ipad?'No alto, à direita':'No meio da barra de baixo'}</small>`,'Escolha <b>Adicionar à Tela de Início</b><span class="vermais">Não apareceu? Role a lista ou toque em <b>Ver Mais</b></span>','Toque em <b>Adicionar</b>'];
   // reserva: se o símbolo da versão não estiver na tela, mostra os outros
   const simbolos=[['☰',menu&&menu.b=='☰'],['···',menu&&menu.b=='···'],[svgShare,!menu]].filter(x=>!x[1]).map(x=>`<b class="bt">${x[0]}</b>`).join(' ou ');
   passosGuia[0]+=`<small class="reserva">Não achou? Procure ${simbolos}</small>`;
@@ -1269,7 +1269,7 @@ setInterval(() => {
   if(menu){
     const li=d.querySelectorAll('[data-p=ios] li')[1];
     li.querySelector('b').textContent=`Toque em ${menu.b} e depois em Compartilhar`;li.querySelector('small').textContent=menu.onde+'.';
-    d.querySelectorAll('[data-p=ios] li')[2].querySelector('small').textContent='Toque em Ver Mais para achar.';
+    d.querySelectorAll('[data-p=ios] li')[2].querySelector('small').textContent='Não apareceu? Toque em Ver Mais.';
   }
   onde.onclick=()=>{
     d.close();
@@ -1285,7 +1285,7 @@ setInterval(() => {
   const certo='<path d="M5 12.500l4.500 4.500L19 7.500"/>';
   const boasVindas=()=>{
     const passos=aparelho=='ios'
-      ?[['<path d="M12 15V3M8 6.500L12 3l4 3.500M6 11H5v10h14V11h-1"/>',menu?`1. ${menu.b} e depois Compartilhar`:'1. Compartilhar',menu?menu.onde:ipad?'No alto do Safari':'Na barra do Safari'],['<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>','2. Adicionar à Tela de Início',menu?'Toque em Ver Mais para achar':'Role a lista para baixo'],[certo,'3. Adicionar','O ícone 7 aparece']]
+      ?[['<path d="M12 15V3M8 6.500L12 3l4 3.500M6 11H5v10h14V11h-1"/>',menu?`1. ${menu.b} e depois Compartilhar`:'1. Compartilhar',menu?menu.onde:ipad?'No alto do Safari':'Na barra do Safari'],['<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>','2. Adicionar à Tela de Início',menu?'Não apareceu? Toque em Ver Mais':'Role a lista para baixo'],[certo,'3. Adicionar','O ícone 7 aparece']]
       :[[certo,aparelho=='pc'?'Um clique só':'Um toque só','Sem loja de aplicativos'],[certo,'De graça e leve','Quase não ocupa espaço'],[certo,'Sempre atualizado','Não precisa baixar de novo']];
     document.getElementById('bpassos').innerHTML=passos.map(([p,t,s])=>`<li>${icone(p)}<span><b>${t}</b>${s}</span></li>`).join('');
     document.getElementById('binstalar').textContent=aparelho=='ios'?(foraDoSafari?'Como instalar':'Mostrar onde tocar'):aparelho=='pc'?'Instalar no computador':'Instalar agora';

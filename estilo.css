@@ -1403,3 +1403,4 @@ html.rapido .splash .sp-nome,html.rapido .splash .sp-igreja,html.rapido .sp-barr
 .guia-c .reserva{margin-top:6px}.guia-c .reserva .bt svg{width:16px;height:16px;vertical-align:-2px}
 /* a seta cai em cima do ☰, que fica a cerca de 29% da largura da tela */
 #guia[data-pos=esquerda] .guia-s{width:48px;padding:0;text-align:center;margin-left:calc(29.3vw - 40px)}
+.guia-c .vermais{display:block;margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:#FFF1CC;border-left:4px solid #E2A526;font-size:14px;line-height:1.35}
